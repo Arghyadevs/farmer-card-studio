@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+node_modules/
+dist/
+.vercel/
+.env*
+*.pdf
+*.png
+*.webp
+*.zip

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farmer Card Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="shell bar-inner">
+      <a class="brand" href="/" aria-label="Farmer Card Studio home"><span class="mark" aria-hidden="true">◈</span> Farmer Card Studio</a>
+      <span class="local-tag"><i></i> Local workspace</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Farmer Card Studio</h1>
+      <p>Turn a West Bengal Farmer Registration PDF into a print-ready, two-sided PVC card.</p>
+    </div>
+    <div class="workspace">
+      <aside aria-label="Farmer files">
+        <section class="panel import">
+          <h2>Import registration</h2>
+          <label class="drop" id="drop" for="files">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>Drop PDFs here</strong>
+            <span>or <b>browse files</b></span>
+            <small>PDF · Up to 20 MB per file</small>
+          </label>
+          <input id="files" type="file" accept=".pdf,application/pdf" multiple class="visually-hidden">
+          <p class="ocr-warning" id="ocr-warning" hidden>OCR is unavailable. Install Tesseract for scanned forms or enter details manually.</p>
+          <button id="manual" type="button" class="quiet">+ Enter details manually</button>
+        </section>
+        <section class="panel queue">
+          <div class="section-title"><h2>Records</h2><span id="record-count" class="count">0</span></div>
+          <ul id="records"></ul>
+          <p id="queue-empty" class="empty-note">Imported and manual records appear here.</p>
+        </section>
+      </aside>
+      <div class="main-column">
+        <section class="panel preview" aria-labelledby="preview-heading">
+          <div class="preview-head">
+            <div><h2 id="preview-heading">Card preview</h2><p>CR80 · 85.60 × 53.98 mm</p></div>
+            <span class="mode-tag" id="preview-mode">Example</span>
+          </div>
+          <div class="sides" role="group" aria-label="Preview side">
+            <button class="side" type="button" data-side="front" aria-pressed="true">Front</button>
+            <button class="side" type="button" data-side="standard" aria-pressed="false">Standard back</button>
+            <button class="side" type="button" data-side="land" aria-pressed="false">Land details</button>
+          </div>
+          <div class="stage">
+            <img id="card" alt="Front of the example PVC card">
+            <p id="preview-error" hidden></p>
+          </div>
+          <div class="export">
+            <label class="back-choice">PDF back
+              <select id="back"><option value="standard">Standard back</option><option value="land">Land details</option></select>
+            </label>
+            <div class="export-buttons">
+              <button class="secondary" data-format="a4" type="button" disabled>A4 sheet</button>
+              <button class="secondary" id="png" type="button" disabled>PNG</button>
+              <button class="secondary" data-format="zip" type="button" disabled>PNG ZIP</button>
+              <button class="primary" data-format="pdf" type="button" disabled>Download PDF</button>
+            </div>
+          </div>
+          <p class="output-note" id="export-status" role="status"></p>
+        </section>
+
+        <section class="panel editor" id="editor" hidden>
+          <div class="section-title"><h2>Edit record</h2><span id="review-state" class="mode-tag">Review details</span></div>
+          <p class="editor-hint">Check the extracted fields against the source PDF before printing.</p>
+          <ul id="warnings" class="warnings" hidden></ul>
+          <div class="fields" id="fields"></div>
+          <div class="photo-tools">
+            <div class="portrait" id="portrait"><span>Photo</span></div>
+            <div>
+              <label class="photo-label" for="photo">Replace portrait</label>
+              <input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+              <button class="quiet" id="remove-photo" type="button">Remove photo</button>
+            </div>
+          </div>
+          <label class="check"><input id="qr" type="checkbox"> Include a record-reference QR containing the Farmer ID and enrollment number</label>
+          <details id="land-editor">
+            <summary>Plot details <span id="plot-count"></span></summary>
+            <div id="plots"></div>
+            <button class="quiet" id="add-plot" type="button">+ Add plot</button>
+          </details>
+        </section>
+      </div>
+    </div>
+    <footer>Files are processed on this computer. Records clear when you reload the page.</footer>
+  </main>
+</body>
+</html>

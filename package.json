@@ -1,0 +1,21 @@
+{
+  "name": "farmer-card-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node web/build.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@tesseract.js-data/ben": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "esbuild": "0.28.2",
+    "jspdf": "4.2.1",
+    "jszip": "3.10.2",
+    "pdfjs-dist": "6.5.438",
+    "qrcode": "1.5.4",
+    "tesseract.js": "7.0.0"
+  }
+}
