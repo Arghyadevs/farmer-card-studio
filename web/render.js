@@ -4,13 +4,13 @@ import QRCode from 'qrcode';
 
 const width = 85.60;
 const height = 53.98;
-const green = '#164738';
+const green = '#17543e';
 const white = '#ffffff';
 const dark = '#142d28';
 const muted = '#465f57';
 const mint = '#e9efe5';
 const line = '#d6ded4';
-const gold = '#c39b53';
+const gold = '#caa55b';
 const numeric = /^\d{1,10}(?:\.\d{1,8})?$/;
 const fields = ['name', 'nameBn', 'farmerId', 'dob', 'gender', 'identifier', 'enrollment', 'address',
   'addressBn', 'block', 'district', 'state', 'category', 'total'];
@@ -129,19 +129,42 @@ function artwork(dpi) {
     }
     ctx.restore();
     const header = ctx.createLinearGradient(0, 0, width, 14);
-    header.addColorStop(0, '#102f29');
-    header.addColorStop(1, '#1e5b45');
+    header.addColorStop(0, '#124132');
+    header.addColorStop(.63, '#1a6045');
+    header.addColorStop(1, '#174e3a');
     box(0, 0, width, 13.15, header);
     box(0, 13.15, width, .5, gold);
-    box(4.25, 3.2, 20.8, 6.85, '#fffdf6', 1.1);
-    ctx.drawImage(logo, 5.65, 4.1, 18, 18 * logo.height / logo.width);
-    box(27.3, 3.35, .2, 6.7, '#8da399');
-    text(title, 30, 6.8, 50, {size: 4.25, color: white, bold: true});
-    text(description, 30, 10.25, 50, {size: 2.2, color: '#d7e9e0'});
-    box(0, 49.3, width, 4.68, '#f5f1e7');
-    box(4.3, 49.3, 77, .23, gold);
-    text('FROM THE REGISTRATION FORM', 4.35, 52.25, 43, {size: 1.98, color: muted});
-    text('PERSONAL COPY · FOR REFERENCE', 81.15, 52.25, 39, {size: 2.05, color: green, bold: true, right: true});
+    box(4, 3.1, 22.1, 7.1, '#fffdf6', 1.25);
+    ctx.drawImage(logo, 5.4, 3.93, 19.3, 19.3 * logo.height / logo.width);
+    box(28.65, 3.6, .2, 6.1, '#8ea99a');
+    text(title, 31.2, 6.7, 40.5, {size: 3.98, color: white, bold: true});
+    text(description, 31.25, 10.0, 39.5, {size: 2.05, color: '#d9eadf'});
+    ctx.save();
+    ctx.translate(77.0, 6.58);
+    ctx.strokeStyle = '#ddbd77';
+    ctx.lineWidth = .22;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.1, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = .31;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-1.9, 2.28);
+    ctx.quadraticCurveTo(-.05, .63, .85, -2.4);
+    ctx.stroke();
+    ctx.fillStyle = '#f2dc9b';
+    for (const [x, y, rotation] of [[-1.25,.33,-.8], [.59,.23,.5], [-.49,-.82,-.78], [1.27,-.85,.46], [.64,-2.13,-.33]]) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, .39, .92, rotation, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    box(17.1, 45.52, 51.4, 3.14, '#fcfaf0', 1.55);
+    text('NOT OFFICIAL · FOR PERSONAL USE ONLY', 63.7, 47.74, 43.1, {size: 2.12, color: green, bold: true, right: true});
+    box(0, 49.3, width, 4.68, header);
+    box(0, 49.3, width, .34, gold);
+    text('Department of Agriculture', 4.35, 52.47, 43, {size: 2.27, color: '#f9f7ec', bold: true});
+    text('agristack.gov.in', 81.15, 52.47, 25, {size: 2.24, color: '#f2d98d', bold: true, right: true});
   }
   return {canvas, ctx, box, text, pair, frame};
 }
@@ -149,54 +172,56 @@ function artwork(dpi) {
 function paint(side, record, dpi, photo, qr, logo, backdrop) {
   const {canvas, ctx, box, text, pair, frame} = artwork(dpi);
   if (side.name === 'front') {
-    frame('Farmer Record Card', 'WEST BENGAL · FARMER REGISTRY', logo, backdrop, side.name);
-    box(4.35, 15.8, 20.7, 25.85, '#bba065', 1.55);
-    box(4.58, 16.03, 20.24, 25.39, '#e8ede4', 1.3);
+    frame('Farmer Registration Card', 'WEST BENGAL · FARMER REGISTRY', logo, backdrop, side.name);
+    box(4.3, 15.95, 21.85, 22.8, '#bfa167', 1.7);
+    box(4.55, 16.20, 21.35, 22.3, '#edf0e7', 1.45);
     if (photo) {
-      const insetW = 19.35, insetH = 24.5;
+      const insetW = 20.45, insetH = 21.4;
       const scale = Math.min(insetW / photo.width, insetH / photo.height);
       const w = photo.width * scale;
       const h = photo.height * scale;
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(5.02, 16.47, insetW, insetH, .92);
+      ctx.roundRect(5, 16.65, insetW, insetH, 1.05);
       ctx.clip();
-      ctx.drawImage(photo, 14.7 - w / 2, 28.72 - h / 2, w, h);
+      ctx.drawImage(photo, 15.22 - w / 2, 27.35 - h / 2, w, h);
       ctx.restore();
-    } else text('PHOTO', 9.8, 28, 13, {size: 2.5, color: muted, bold: true});
-    text(record.name, 29, 22.0, qr ? 34.7 : 51, {size: 5.1, bold: true});
-    if (record.nameBn) text(record.nameBn, 29, 26.15, qr ? 34 : 51, {size: 3.2, color: green, bengali: true});
-    box(29, 28.45, qr ? 32.5 : 50, .21, line);
-    pair('DATE OF BIRTH', record.dob, 29, 32.5, 19.5);
-    pair('GENDER', record.gender, 50.1, 32.5, qr ? 13 : 23);
-    text('IDENTIFIER', 29, 40.05, 12, {size: 2.05, color: muted, bold: true});
-    text(record.identifier, 41.7, 40.05, qr ? 22 : 39, {size: 2.85, bold: true});
-    box(4.35, 43.1, 76.9, 5.12, '#e7eee4', .9);
-    box(4.35, 43.1, .62, 5.12, '#a57c3a', .2);
-    text('FARMER ID', 6.7, 46.53, 19, {size: 2.43, color: green, bold: true});
-    text(record.farmerId, 28.9, 46.95, 49, {size: 4.05, bold: true});
+    } else text('PHOTO', 10.45, 28, 13, {size: 2.5, color: muted, bold: true});
+    box(4.3, 39.9, 21.85, 5.15, '#e9f0e6', .8);
+    text('FARMER ID', 5.35, 41.85, 19.7, {size: 1.9, color: green, bold: true});
+    text(record.farmerId, 5.35, 44.51, 19.7, {size: 3.04, bold: true});
+    text(record.name, 29, 21.45, qr ? 34.05 : 51.1, {size: 5.05, bold: true});
+    if (record.nameBn) text(record.nameBn, 29, 25.6, qr ? 34.05 : 51.1, {size: 3.25, color: green, bengali: true});
+    box(29, 27.82, qr ? 33.6 : 51.1, .24, '#c6d5c8');
+    pair('DATE OF BIRTH', record.dob, 29, 31.8, 19.5);
+    pair('GENDER', record.gender, 50.4, 31.8, qr ? 12.2 : 28);
+    pair('IDENTIFIER', record.identifier, 29, 39.16, qr ? 33.6 : 51.1);
     if (qr) {
-      box(65.35, 17.05, 15.8, 19.9, '#d3ddd3', 1.1);
-      box(65.57, 17.27, 15.36, 19.46, white, .9);
+      box(64.6, 17.8, 16.4, 21.0, '#cadad0', 1.35);
+      box(64.84, 18.04, 15.92, 20.52, white, 1.1);
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(qr, 65.85, 17.65, 14.8, 14.8);
+      ctx.drawImage(qr, 65.43, 18.6, 14.74, 14.74);
       ctx.restore();
-      text('RECORD QR', 78.65, 35.07, 12, {size: 2.05, color: muted, bold: true, right: true});
+      box(66.15, 34.35, 13.0, 2.95, '#edf3ec', 1.45);
+      text('RECORD QR', 79.0, 36.47, 12.7, {size: 1.98, color: green, bold: true, right: true});
     }
   } else if (side.name === 'standard') {
     frame('Registry Details', 'WEST BENGAL · FARMER REGISTRY', logo, backdrop, side.name);
-    box(4.35, 16.25, 77, 10.7, mint, 1.3);
-    pair('ENROLLMENT NUMBER', record.enrollment, 6.4, 20.32, 72);
-    text('REGISTERED ADDRESS', 4.45, 31.2, 76, {size: 2.22, color: muted, bold: true});
-    text(record.address, 4.45, 35.7, record.addressBn ? 46 : 76, {size: 3.65, bold: true});
-    if (record.addressBn) text(record.addressBn, 52, 35.8, 28.6, {size: 3.3, color: green, bengali: true});
+    box(4.35, 16.1, 77, 10.45, '#f8fbf4ed', 1.3);
+    box(4.35, 16.85, .48, 8.95, '#b59047', .2);
+    text('FARMER ENROLLMENT NO.', 6.55, 20.03, 72, {size: 2.16, color: muted, bold: true});
+    text(record.enrollment, 6.55, 24.25, 72, {size: 3.63, bold: true});
+    box(4.35, 28.36, 77, 11.2, '#fffdf5d5', 1.2);
+    text('REGISTERED ADDRESS', 6.4, 31.37, 76, {size: 2.22, color: muted, bold: true});
+    text(record.address, 6.4, 35.05, record.addressBn ? 43 : 72, {size: 3.65, bold: true});
+    if (record.addressBn) text(record.addressBn, 51.7, 35.13, 28.6, {size: 3.3, color: green, bengali: true});
     const place = [record.block, record.district, record.state].filter(Boolean).join(', ');
-    if (place) text(place, 4.45, 39.55, 76, {size: 2.75});
-    box(4.45, 42, 76, .2, line);
+    if (place) text(place, 6.4, 38.23, 71, {size: 2.62});
     if (record.category) {
-      text('FARMER TYPE', 4.45, 46, 22, {size: 2.24, color: muted, bold: true});
-      text(record.category, 26.8, 46, 53, {size: 2.95, bold: true});
+      box(4.35, 40.68, 39.4, 4.0, '#f2f6ebed', 1.2);
+      text('FARMER TYPE', 6.35, 43.38, 15.2, {size: 2.05, color: muted, bold: true});
+      text(record.category, 23.17, 43.38, 18.6, {size: 2.56, bold: true});
     }
   } else {
     const pages = Math.max(1, Math.ceil(record.plots.length / 4));
@@ -216,10 +241,10 @@ function paint(side, record, dpi, photo, qr, logo, backdrop) {
     const plots = record.plots.slice(side.index * 4, (side.index + 1) * 4);
     if (!plots.length) text('No plot rows entered', 6.4, 38.55, 68, {size: 2.65, color: muted});
     plots.forEach((row, i) => {
-      const baseline = 37.15 + i * 3.4;
-      box(4.35, baseline - 2.9, 76.9, 3.38, i % 2 === 0 ? '#edf1e8' : '#f8f8f1');
-      text(row.plot, 6.4, baseline, 40, {size: 2.54, bold: true});
-      text(row.area, 79, baseline, 36, {size: 2.54, right: true});
+      const baseline = 36.65 + i * 2.76;
+      box(4.35, baseline - 2.45, 76.9, 2.75, i % 2 === 0 ? '#edf1e8' : '#f8f8f1');
+      text(row.plot, 6.4, baseline, 40, {size: 2.36, bold: true});
+      text(row.area, 79, baseline, 36, {size: 2.36, right: true});
     });
   }
   return canvas;
@@ -326,9 +351,10 @@ export async function render({record, qr, format = 'preview', back = 'standard'}
   const pngs = await Promise.all(cards.map(printPng));
   if (format.startsWith('png-') && pngs.length === 1) return fileResponse(pngs[0], 'farmer-card-' + sides[0].name + '.png');
   const archive = new JSZip();
-  await Promise.all(sides.map(async (side, index) => {
+  const archiveImages = await Promise.all(pngs.map(png => png.arrayBuffer()));
+  sides.forEach((side, index) => {
     const suffix = side.name === 'land' ? '-' + (side.index + 1) : '';
-    archive.file(side.name + suffix + '-300dpi.png', await pngs[index].arrayBuffer());
-  }));
+    archive.file(side.name + suffix + '-300dpi.png', archiveImages[index]);
+  });
   return fileResponse(await archive.generateAsync({type: 'blob', compression: 'DEFLATE'}), 'farmer-card-images.zip');
 }

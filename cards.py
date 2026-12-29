@@ -30,7 +30,7 @@ BRAND_DIR = STATIC_DIR / 'brand'
 pdfmetrics.registerFont(TTFont('Inter', str(FONT_DIR / 'Inter_400Regular.ttf')))
 pdfmetrics.registerFont(TTFont('InterBold', str(FONT_DIR / 'Inter_700Bold.ttf')))
 WIDTH, HEIGHT = 85.60 * mm, 53.98 * mm
-GREEN, DARK, MINT, GOLD = '#164738', '#142D28', '#E9EFE5', '#C39B53'
+GREEN, DARK, MINT, GOLD = '#17543E', '#142D28', '#E9EFE5', '#CAA55B'
 MUTED, LINE, WHITE = '#465F57', '#D6DED4', '#FFFFFF'
 SIDES = ('front', 'standard', 'land')
 LIMIT_PLOTS = 60
@@ -165,77 +165,106 @@ class Artwork:
             self.pdf.setFillAlpha(.73 if side == 'standard' else .54)
             self.pdf.drawImage(field_artwork(), 0, HEIGHT - 49.3 * mm, WIDTH, 35.65 * mm)
             self.pdf.restoreState()
-        self.gradient(0, 0, 85.60, 13.15, '#102F29', '#1E5B45')
+        self.gradient(0, 0, 85.60, 13.15, '#124132', '#1E6047')
         self.box(0, 13.15, 85.60, .50, GOLD)
-        self.box(4.25, 3.2, 20.8, 6.85, '#FFFDF6', 1.1)
-        self.pdf.drawImage(str(BRAND_DIR / 'agristack.png'), 5.65 * mm, HEIGHT - 9.15 * mm,
-                           18 * mm, 5.05 * mm, mask='auto')
-        self.box(27.30, 3.35, .20, 6.7, '#8DA399')
-        self.text(title, 30, 6.8, 12, WHITE, True, width=50)
-        self.text(sub, 30, 10.25, 6.3, '#D7E9E0', width=50)
-        self.box(0, 49.3, 85.60, 4.68, '#F5F1E7')
-        self.box(4.3, 49.3, 77, .23, GOLD)
-        self.text('FROM THE REGISTRATION FORM', 4.35, 52.25, 5.8, MUTED, width=43)
-        self.text('PERSONAL COPY · FOR REFERENCE', 81.15, 52.25, 5.85, GREEN, True, width=39, right=True)
+        self.box(4, 3.1, 22.1, 7.1, '#FFFDF6', 1.25)
+        self.pdf.drawImage(str(BRAND_DIR / 'agristack.png'), 5.4 * mm, HEIGHT - 9.34 * mm,
+                           19.3 * mm, 5.41 * mm, mask='auto')
+        self.box(28.65, 3.6, .2, 6.1, '#8EA99A')
+        self.text(title, 31.2, 6.7, 11.29, WHITE, True, width=40.5)
+        self.text(sub, 31.25, 10, 5.85, '#D9EADF', width=39.5)
+        self.rice_mark()
+        self.box(17.1, 45.52, 51.4, 3.14, '#FCFAF0', 1.55)
+        self.text('NOT OFFICIAL · FOR PERSONAL USE ONLY', 63.7, 47.74, 6.0, GREEN, True, width=43.1, right=True)
+        self.gradient(0, 49.3, 85.60, 4.68, '#124132', '#1E6047')
+        self.box(0, 49.3, 85.60, .34, GOLD)
+        self.text('Department of Agriculture', 4.35, 52.47, 6.43, '#F9F7EC', True, width=43)
+        self.text('agristack.gov.in', 81.15, 52.47, 6.35, '#F2D98D', True, width=25, right=True)
+
+    def rice_mark(self):
+        self.pdf.saveState()
+        self.pdf.translate(77 * mm, HEIGHT - 6.58 * mm)
+        self.pdf.setStrokeColor(HexColor('#DDBD77'))
+        self.pdf.setLineWidth(.22 * mm)
+        self.pdf.circle(0, 0, 4.1 * mm, stroke=1)
+        self.pdf.setLineWidth(.31 * mm)
+        self.pdf.setLineCap(1)
+        stem = self.pdf.beginPath()
+        stem.moveTo(-1.9 * mm, -2.28 * mm)
+        stem.curveTo(-.65 * mm, -1.18 * mm, .25 * mm, .38 * mm, .85 * mm, 2.4 * mm)
+        self.pdf.drawPath(stem, stroke=1)
+        self.pdf.setFillColor(HexColor('#F2DC9B'))
+        for x, y, angle in [(-1.25, .33, 46), (.59, .23, -29), (-.49, -.82, 45), (1.27, -.85, -26), (.64, -2.13, 19)]:
+            self.pdf.saveState()
+            self.pdf.translate(x * mm, -y * mm)
+            self.pdf.rotate(angle)
+            self.pdf.ellipse(-.39 * mm, -.92 * mm, .39 * mm, .92 * mm, stroke=0, fill=1)
+            self.pdf.restoreState()
+        self.pdf.restoreState()
 
     def pair(self, key, value, x, top, width=41):
         self.text(key, x, top, 6.25, MUTED, True, width=width)
         self.text(value, x, top + 3.7, 8.65, DARK, True, width=width)
 
     def front(self, record):
-        self.frame('Farmer Record Card', 'WEST BENGAL · FARMER REGISTRY', 'front')
-        self.box(4.35, 15.8, 20.7, 25.85, '#BBA065', 1.55)
-        self.box(4.58, 16.03, 20.24, 25.39, '#E8EDE4', 1.3)
+        self.frame('Farmer Registration Card', 'WEST BENGAL · FARMER REGISTRY', 'front')
+        self.box(4.3, 15.95, 21.85, 22.8, '#BFA167', 1.7)
+        self.box(4.55, 16.20, 21.35, 22.3, '#EDF0E7', 1.45)
         if record['photo']:
-            portrait = ImageOps.contain(record['photo'], (460, 582), Image.Resampling.LANCZOS)
+            portrait = ImageOps.contain(record['photo'], (460, 481), Image.Resampling.LANCZOS)
             self.pdf.saveState()
             clip = self.pdf.beginPath()
-            clip.roundRect(5.02 * mm, HEIGHT - 40.97 * mm, 19.35 * mm, 24.5 * mm, .92 * mm)
+            clip.roundRect(5 * mm, HEIGHT - 38.05 * mm, 20.45 * mm, 21.4 * mm, 1.05 * mm)
             self.pdf.clipPath(clip, stroke=0)
-            self.pdf.drawImage(ImageReader(portrait), 5.02 * mm, HEIGHT - 40.97 * mm,
-                               19.35 * mm, 24.5 * mm, preserveAspectRatio=True, anchor='c')
+            self.pdf.drawImage(ImageReader(portrait), 5 * mm, HEIGHT - 38.05 * mm,
+                               20.45 * mm, 21.4 * mm, preserveAspectRatio=True, anchor='c')
             self.pdf.restoreState()
         else:
-            self.text('PHOTO', 9.8, 28, 7.1, MUTED, True, width=13)
+            self.text('PHOTO', 10.45, 28, 7.1, MUTED, True, width=13)
+        self.box(4.3, 39.9, 21.85, 5.15, '#E9F0E6', .8)
+        self.text('FARMER ID', 5.35, 41.85, 5.8, GREEN, True, width=19.7)
+        self.text(record['farmerId'], 5.35, 44.51, 8.62, DARK, True, width=19.7)
         use_qr = record['qr'] and (record['farmerId'] or record['enrollment'])
-        self.text(record['name'], 29, 22, 14.45, DARK, True, width=34.7 if use_qr else 51)
+        self.text(record['name'], 29, 21.45, 14.32, DARK, True, width=34.05 if use_qr else 51.1)
         if record['nameBn']:
-            self.bengali(record['nameBn'], 29, 23.1, 34 if use_qr else 51)
-        self.box(29, 28.45, 32.5 if use_qr else 50, .21, LINE)
-        self.pair('DATE OF BIRTH', record['dob'], 29, 32.5, 19.5)
-        self.pair('GENDER', record['gender'], 50.1, 32.5, 13 if use_qr else 23)
-        self.text('IDENTIFIER', 29, 40.05, 5.9, MUTED, True, width=12)
-        self.text(record['identifier'], 41.7, 40.05, 8.05, DARK, True, width=22 if use_qr else 39)
-        self.box(4.35, 43.1, 76.9, 5.12, '#E7EEE4', .9)
-        self.box(4.35, 43.1, .62, 5.12, '#A57C3A', .2)
-        self.text('FARMER ID', 6.7, 46.53, 6.9, GREEN, True, width=19)
-        self.text(record['farmerId'], 28.9, 46.95, 11.5, DARK, True, width=49)
+            self.bengali(record['nameBn'], 29, 22.5, 34.05 if use_qr else 51.1)
+        self.box(29, 27.82, 33.6 if use_qr else 51.1, .24, '#C6D5C8')
+        self.pair('DATE OF BIRTH', record['dob'], 29, 31.8, 19.5)
+        self.pair('GENDER', record['gender'], 50.4, 31.8, 12.2 if use_qr else 28)
+        self.pair('IDENTIFIER', record['identifier'], 29, 39.16, 33.6 if use_qr else 51.1)
         if use_qr:
             widget = QrCodeWidget('Farmer record reference\nFarmer ID: ' + record['farmerId']
                                   + '\nEnrollment: ' + record['enrollment'])
-            widget.barWidth = widget.barHeight = 14.8 * mm
-            drawing = Drawing(14.8 * mm, 14.8 * mm)
+            widget.barWidth = widget.barHeight = 14.74 * mm
+            drawing = Drawing(14.74 * mm, 14.74 * mm)
             drawing.add(widget)
-            self.box(65.35, 17.05, 15.8, 19.9, '#D3DDD3', 1.1)
-            self.box(65.57, 17.27, 15.36, 19.46, WHITE, .9)
-            renderPDF.draw(drawing, self.pdf, 65.85 * mm, HEIGHT - 32.45 * mm)
-            self.text('RECORD QR', 78.65, 35.07, 5.85, MUTED, True, width=12, right=True)
+            self.box(64.6, 17.8, 16.4, 21.0, '#CADAD0', 1.35)
+            self.box(64.84, 18.04, 15.92, 20.52, WHITE, 1.1)
+            renderPDF.draw(drawing, self.pdf, 65.43 * mm, HEIGHT - 33.34 * mm)
+            self.box(66.15, 34.35, 13.0, 2.95, '#EDF3EC', 1.45)
+            self.text('RECORD QR', 79.0, 36.47, 5.62, GREEN, True, width=12.7, right=True)
 
     def standard(self, record):
         self.frame('Registry Details', 'WEST BENGAL · FARMER REGISTRY', 'standard')
-        self.box(4.35, 16.25, 77, 10.7, MINT, 1.3)
-        self.pair('ENROLLMENT NUMBER', record['enrollment'], 6.4, 20.32, 72)
-        self.text('REGISTERED ADDRESS', 4.45, 31.2, 6.3, MUTED, True)
-        self.text(record['address'], 4.45, 35.7, 10.3, DARK, True, width=46 if record['addressBn'] else 76)
+        self.box(4.35, 16.1, 77, 10.45, '#F8FBF4', 1.3)
+        self.box(4.35, 16.85, .48, 8.95, '#B59047', .2)
+        self.text('FARMER ENROLLMENT NO.', 6.55, 20.03, 6.13, MUTED, True, width=72)
+        self.text(record['enrollment'], 6.55, 24.25, 10.29, DARK, True, width=72)
+        self.pdf.saveState()
+        self.pdf.setFillAlpha(.83)
+        self.box(4.35, 28.36, 77, 11.2, '#FFFDF5', 1.2)
+        self.pdf.restoreState()
+        self.text('REGISTERED ADDRESS', 6.4, 31.37, 6.3, MUTED, True)
+        self.text(record['address'], 6.4, 35.05, 10.3, DARK, True, width=43 if record['addressBn'] else 72)
         if record['addressBn']:
-            self.bengali(record['addressBn'], 52, 32.4, 28.6)
+            self.bengali(record['addressBn'], 51.7, 31.95, 28.6)
         place = ', '.join(record[key] for key in ('block', 'district', 'state') if record[key])
         if place:
-            self.text(place, 4.45, 39.55, 7.8, width=76)
-        self.box(4.45, 42, 76, .20, LINE)
+            self.text(place, 6.4, 38.23, 7.43, width=71)
         if record['category']:
-            self.text('FARMER TYPE', 4.45, 46, 6.35, MUTED, True, width=22)
-            self.text(record['category'], 26.8, 46, 8.4, DARK, True, width=53)
+            self.box(4.35, 40.68, 39.4, 4, '#F2F6EB', 1.2)
+            self.text('FARMER TYPE', 6.35, 43.38, 5.85, MUTED, True, width=15.2)
+            self.text(record['category'], 23.17, 43.38, 7.26, DARK, True, width=18.6)
 
     def land(self, record, index):
         count = max(1, (len(record['plots']) + PER_LAND_SIDE - 1) // PER_LAND_SIDE)
@@ -255,11 +284,11 @@ class Artwork:
         self.text('ASSIGNED AREA (ha)', 79, 32.88, 6.25, WHITE, True, width=32, right=True)
         rows = record['plots'][index * PER_LAND_SIDE : (index + 1) * PER_LAND_SIDE]
         for offset, plot in enumerate(rows):
-            baseline = 37.15 + offset * 3.4
+            baseline = 36.65 + offset * 2.76
             shade = '#EDF1E8' if offset % 2 == 0 else '#F8F8F1'
-            self.box(4.35, baseline - 2.9, 76.9, 3.38, shade)
-            self.text(plot['plot'], 6.4, baseline, 7.2, DARK, True, width=40)
-            self.text(plot['area'], 79, baseline, 7.2, DARK, width=36, right=True)
+            self.box(4.35, baseline - 2.45, 76.9, 2.75, shade)
+            self.text(plot['plot'], 6.4, baseline, 6.69, DARK, True, width=40)
+            self.text(plot['area'], 79, baseline, 6.69, DARK, width=36, right=True)
         if not rows:
             self.text('No plot rows entered', 6.4, 38.55, 7.5, MUTED)
 
