@@ -8,3 +8,4 @@ dist/
 *.png
 *.webp
 *.zip
+!static/brand/agristack.png

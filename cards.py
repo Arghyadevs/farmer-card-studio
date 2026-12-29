@@ -1,6 +1,8 @@
 """Draw reusable CR80 artwork and export it as vector PDF or PNG."""
 import base64
 import binascii
+from functools import lru_cache
+from math import cos, pi, sin
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
@@ -22,16 +24,29 @@ from reportlab.pdfgen.canvas import Canvas
 
 from registration import FIELDS
 
-FONT_DIR = Path(__file__).parent / 'static' / 'fonts'
+STATIC_DIR = Path(__file__).parent / 'static'
+FONT_DIR = STATIC_DIR / 'fonts'
+BRAND_DIR = STATIC_DIR / 'brand'
 pdfmetrics.registerFont(TTFont('Inter', str(FONT_DIR / 'Inter_400Regular.ttf')))
 pdfmetrics.registerFont(TTFont('InterBold', str(FONT_DIR / 'Inter_700Bold.ttf')))
 WIDTH, HEIGHT = 85.60 * mm, 53.98 * mm
-GREEN, DARK, MINT, gold = '#165842', '#182E29', '#EAF3EB', '#D8B56B'
-MUTED, LINE, WHITE = '#49635B', '#D5E3DA', '#FFFFFF'
+GREEN, DARK, MINT, GOLD = '#164738', '#142D28', '#E9EFE5', '#C39B53'
+MUTED, LINE, WHITE = '#465F57', '#D6DED4', '#FFFFFF'
 SIDES = ('front', 'standard', 'land')
 LIMIT_PLOTS = 60
 PER_LAND_SIDE = 4
 AREA = re.compile(r'\d{1,10}(?:\.\d{1,8})?')
+
+
+@lru_cache(maxsize=1)
+def field_artwork():
+    with Image.open(BRAND_DIR / 'rice-fields.jpg') as image:
+        artwork = ImageOps.fit(image.convert('RGB'), (1012, 421), Image.Resampling.LANCZOS)
+    # The image occupies the printed body only. Fade the top behind small text.
+    fade = Image.linear_gradient('L').resize(artwork.size)
+    alpha = fade.point(lambda value: round(31 + value * .66))
+    tinted = Image.composite(artwork, Image.new('RGB', artwork.size, '#fffdf7'), alpha)
+    return ImageReader(tinted)
 
 
 def read_record(payload):
@@ -109,91 +124,144 @@ class Artwork:
         height = width * image.height / image.width
         self.pdf.drawImage(ImageReader(image), x * mm, HEIGHT - top * mm - height, width, height, mask='auto')
 
-    def frame(self, title, sub, footer):
-        self.box(0, 0, 85.60, 53.98, '#FCFCF8')
-        self.box(0, 0, 85.60, 11.7, GREEN)
-        self.box(0, 11.7, 85.60, .45, gold)
-        self.box(0, 48, 85.60, .45, gold)
-        self.box(0, 48.45, 85.60, 5.53, GREEN)
-        self.text(title, 4.3, 6.0, 12, WHITE, True, width=57)
-        self.text(sub, 4.35, 9.7, 6.7, '#DCEDE4')
-        self.text('PERSONAL COPY', 81, 5.8, 6.8, '#FAE6A6', True, width=22, right=True)
-        self.text(footer, 4.35, 52.05, 6.6, WHITE, True)
+    def gradient(self, x, top, width, height, start, end):
+        self.pdf.saveState()
+        clip = self.pdf.beginPath()
+        clip.rect(x * mm, HEIGHT - (top + height) * mm, width * mm, height * mm)
+        self.pdf.clipPath(clip, stroke=0)
+        self.pdf.linearGradient(x * mm, HEIGHT - top * mm, (x + width) * mm,
+                                HEIGHT - (top + height) * mm, [HexColor(start), HexColor(end)], extend=True)
+        self.pdf.restoreState()
+
+    def front_detail(self):
+        self.pdf.saveState()
+        clip = self.pdf.beginPath()
+        clip.rect(0, HEIGHT - 49.3 * mm, WIDTH, 35.65 * mm)
+        self.pdf.clipPath(clip, stroke=0)
+        self.pdf.setStrokeColor(HexColor('#E4E9DD'))
+        self.pdf.setLineWidth(.135 * mm)
+        for cx, cy, scale in [(60, 35.6, 1), (84.8, 47.7, .57), (2, 13.4, .53)]:
+            for turn in range(10):
+                angle = turn * pi / 5
+                self.pdf.saveState()
+                self.pdf.translate((cx + cos(angle) * 4.4 * scale) * mm,
+                                   HEIGHT - (cy + sin(angle) * 4.4 * scale) * mm)
+                self.pdf.rotate(-turn * 36)
+                for radius in (6, 7.4, 8.7, 10, 11.3):
+                    a, b = radius * scale * mm, radius * .47 * scale * mm
+                    self.pdf.ellipse(-a, -b, a, b, stroke=1)
+                self.pdf.restoreState()
+        self.pdf.setStrokeColor(HexColor('#ECE7D7'))
+        for radius in (13.5, 14.1, 14.7):
+            self.pdf.circle(60 * mm, HEIGHT - 35.6 * mm, radius * mm, stroke=1)
+        self.pdf.restoreState()
+
+    def frame(self, title, sub, side):
+        self.gradient(0, 0, 85.60, 53.98, '#FFFDF7', '#F1F3EA')
+        if side == 'front':
+            self.front_detail()
+        else:
+            self.pdf.saveState()
+            self.pdf.setFillAlpha(.73 if side == 'standard' else .54)
+            self.pdf.drawImage(field_artwork(), 0, HEIGHT - 49.3 * mm, WIDTH, 35.65 * mm)
+            self.pdf.restoreState()
+        self.gradient(0, 0, 85.60, 13.15, '#102F29', '#1E5B45')
+        self.box(0, 13.15, 85.60, .50, GOLD)
+        self.box(4.25, 3.2, 20.8, 6.85, '#FFFDF6', 1.1)
+        self.pdf.drawImage(str(BRAND_DIR / 'agristack.png'), 5.65 * mm, HEIGHT - 9.15 * mm,
+                           18 * mm, 5.05 * mm, mask='auto')
+        self.box(27.30, 3.35, .20, 6.7, '#8DA399')
+        self.text(title, 30, 6.8, 12, WHITE, True, width=50)
+        self.text(sub, 30, 10.25, 6.3, '#D7E9E0', width=50)
+        self.box(0, 49.3, 85.60, 4.68, '#F5F1E7')
+        self.box(4.3, 49.3, 77, .23, GOLD)
+        self.text('FROM THE REGISTRATION FORM', 4.35, 52.25, 5.8, MUTED, width=43)
+        self.text('PERSONAL COPY · FOR REFERENCE', 81.15, 52.25, 5.85, GREEN, True, width=39, right=True)
 
     def pair(self, key, value, x, top, width=41):
-        self.text(key, x, top, 6.4, MUTED, True, width=width)
-        self.text(value, x, top + 3.7, 9, DARK, True, width=width)
+        self.text(key, x, top, 6.25, MUTED, True, width=width)
+        self.text(value, x, top + 3.7, 8.65, DARK, True, width=width)
 
     def front(self, record):
-        self.frame('Digital Farmer Card', 'West Bengal Farmer Registration', 'Personal reference copy  /  Farmer Registration Form')
-        self.box(4.3, 15.4, 19.8, 24.5, MINT, 1.4)
+        self.frame('Farmer Record Card', 'WEST BENGAL · FARMER REGISTRY', 'front')
+        self.box(4.35, 15.8, 20.7, 25.85, '#BBA065', 1.55)
+        self.box(4.58, 16.03, 20.24, 25.39, '#E8EDE4', 1.3)
         if record['photo']:
-            portrait = ImageOps.contain(record['photo'], (460, 566), Image.Resampling.LANCZOS)
-            self.pdf.drawImage(
-                ImageReader(portrait), 4.9 * mm, HEIGHT - 39.25 * mm, 18.6 * mm, 23.3 * mm,
-                preserveAspectRatio=True, anchor='c'
-            )
+            portrait = ImageOps.contain(record['photo'], (460, 582), Image.Resampling.LANCZOS)
+            self.pdf.saveState()
+            clip = self.pdf.beginPath()
+            clip.roundRect(5.02 * mm, HEIGHT - 40.97 * mm, 19.35 * mm, 24.5 * mm, .92 * mm)
+            self.pdf.clipPath(clip, stroke=0)
+            self.pdf.drawImage(ImageReader(portrait), 5.02 * mm, HEIGHT - 40.97 * mm,
+                               19.35 * mm, 24.5 * mm, preserveAspectRatio=True, anchor='c')
+            self.pdf.restoreState()
         else:
-            self.text('PHOTO', 9.8, 28, 7.5, MUTED, True)
+            self.text('PHOTO', 9.8, 28, 7.1, MUTED, True, width=13)
         use_qr = record['qr'] and (record['farmerId'] or record['enrollment'])
-        body_width = 35 if use_qr else 53
-        self.text(record['name'], 27, 20.6, 14, DARK, True, width=body_width)
+        self.text(record['name'], 29, 22, 14.45, DARK, True, width=34.7 if use_qr else 51)
         if record['nameBn']:
-            self.bengali(record['nameBn'], 27, 22, body_width)
-        self.pair('DATE OF BIRTH', record['dob'], 27, 29.8, 25)
-        self.pair('GENDER', record['gender'], 52, 29.8, 12 if use_qr else 25)
-        self.pair('IDENTIFIER', record['identifier'], 27, 38.1, body_width)
-        self.box(4.3, 42.0, 19.8, 4.7, MINT, .8)
-        self.text('FARMER ID', 6.3, 45.25, 7.2, GREEN, True)
-        self.text(record['farmerId'], 27, 46, 11, DARK, True, width=50)
+            self.bengali(record['nameBn'], 29, 23.1, 34 if use_qr else 51)
+        self.box(29, 28.45, 32.5 if use_qr else 50, .21, LINE)
+        self.pair('DATE OF BIRTH', record['dob'], 29, 32.5, 19.5)
+        self.pair('GENDER', record['gender'], 50.1, 32.5, 13 if use_qr else 23)
+        self.text('IDENTIFIER', 29, 40.05, 5.9, MUTED, True, width=12)
+        self.text(record['identifier'], 41.7, 40.05, 8.05, DARK, True, width=22 if use_qr else 39)
+        self.box(4.35, 43.1, 76.9, 5.12, '#E7EEE4', .9)
+        self.box(4.35, 43.1, .62, 5.12, '#A57C3A', .2)
+        self.text('FARMER ID', 6.7, 46.53, 6.9, GREEN, True, width=19)
+        self.text(record['farmerId'], 28.9, 46.95, 11.5, DARK, True, width=49)
         if use_qr:
-            widget = QrCodeWidget(
-                'Farmer record reference\nFarmer ID: ' + record['farmerId']
-                + '\nEnrollment: ' + record['enrollment']
-            )
-            widget.barWidth = widget.barHeight = 15.8 * mm
-            drawing = Drawing(15.8 * mm, 15.8 * mm)
+            widget = QrCodeWidget('Farmer record reference\nFarmer ID: ' + record['farmerId']
+                                  + '\nEnrollment: ' + record['enrollment'])
+            widget.barWidth = widget.barHeight = 14.8 * mm
+            drawing = Drawing(14.8 * mm, 14.8 * mm)
             drawing.add(widget)
-            self.box(65.1, 17.4, 16.4, 17, WHITE, 1)
-            renderPDF.draw(drawing, self.pdf, 65.4 * mm, HEIGHT - 33.9 * mm)
-            self.text('Record QR', 66.9, 37.2, 6.1, MUTED, width=16)
+            self.box(65.35, 17.05, 15.8, 19.9, '#D3DDD3', 1.1)
+            self.box(65.57, 17.27, 15.36, 19.46, WHITE, .9)
+            renderPDF.draw(drawing, self.pdf, 65.85 * mm, HEIGHT - 32.45 * mm)
+            self.text('RECORD QR', 78.65, 35.07, 5.85, MUTED, True, width=12, right=True)
 
     def standard(self, record):
-        self.frame('Farmer Registry Details', 'Standard back', 'Personal reference copy  /  Farmer Registration Form')
-        self.pair('ENROLLMENT NUMBER', record['enrollment'], 4.6, 17.2, 75)
-        self.box(4.6, 23.1, 76.4, .23, LINE)
-        self.pair('VILLAGE / ADDRESS', record['address'], 4.6, 28.4, 75 if not record['addressBn'] else 48)
+        self.frame('Registry Details', 'WEST BENGAL · FARMER REGISTRY', 'standard')
+        self.box(4.35, 16.25, 77, 10.7, MINT, 1.3)
+        self.pair('ENROLLMENT NUMBER', record['enrollment'], 6.4, 20.32, 72)
+        self.text('REGISTERED ADDRESS', 4.45, 31.2, 6.3, MUTED, True)
+        self.text(record['address'], 4.45, 35.7, 10.3, DARK, True, width=46 if record['addressBn'] else 76)
         if record['addressBn']:
-            self.bengali(record['addressBn'], 54, 28.7, 26)
-        locality = ', '.join(record[key] for key in ('block', 'district', 'state') if record[key])
-        if locality:
-            self.text(locality, 4.6, 37.0, 8.4)
+            self.bengali(record['addressBn'], 52, 32.4, 28.6)
+        place = ', '.join(record[key] for key in ('block', 'district', 'state') if record[key])
+        if place:
+            self.text(place, 4.45, 39.55, 7.8, width=76)
+        self.box(4.45, 42, 76, .20, LINE)
         if record['category']:
-            self.text('FARMER TYPE', 4.6, 43.7, 6.8, MUTED, True)
-            self.text(record['category'], 27, 43.7, 8.3, DARK, True)
+            self.text('FARMER TYPE', 4.45, 46, 6.35, MUTED, True, width=22)
+            self.text(record['category'], 26.8, 46, 8.4, DARK, True, width=53)
 
     def land(self, record, index):
         count = max(1, (len(record['plots']) + PER_LAND_SIDE - 1) // PER_LAND_SIDE)
-        self.frame('Farmer Land Holdings', f'Land details back  /  {index + 1} of {count}',
-                   'Personal reference copy  /  Farmer Registration Form')
-        self.pair('ENROLLMENT NUMBER', record['enrollment'], 4.6, 16.9, 47)
+        self.frame('Land Holdings', f'PLOT REGISTER · {index + 1} OF {count}', 'land')
+        self.box(4.35, 15.5, 76.9, 9.7, MINT, 1.1)
+        self.pair('ENROLLMENT NUMBER', record['enrollment'], 6.05, 19.2, 48.4)
         area = record['total']
         if not area and record['plots'] and all(plot['area'] for plot in record['plots']):
             area = format(sum(Decimal(plot['area']) for plot in record['plots']), 'f')
-        self.pair('TOTAL ASSIGNED AREA', f'{area} ha' if area else '', 55, 16.9, 26)
+        self.box(56.65, 17, .18, 6.6, LINE)
+        self.text('TOTAL ASSIGNED', 79.4, 19.2, 5.85, MUTED, True, width=22, right=True)
+        self.text(f'{area} ha' if area else '', 79.4, 22.9, 8.5, DARK, True, width=22, right=True)
         place = ', '.join(record[key] for key in ('address', 'block', 'district') if record[key])
-        self.text(place, 4.6, 25.0, 7.3, MUTED, width=76)
-        self.box(4.6, 27.0, 76.4, 4.6, MINT, .7)
-        self.text('PLOT / DAG NO.', 6.4, 30.15, 6.6, GREEN, True)
-        self.text('ASSIGNED AREA (ha)', 79, 30.15, 6.6, GREEN, True, width=30, right=True)
+        self.text(place, 4.5, 28.32, 7.25, MUTED, width=76)
+        self.box(4.35, 30.05, 76.9, 4.1, GREEN, .65)
+        self.text('PLOT / DAG NO.', 6.4, 32.88, 6.25, WHITE, True, width=42)
+        self.text('ASSIGNED AREA (ha)', 79, 32.88, 6.25, WHITE, True, width=32, right=True)
         rows = record['plots'][index * PER_LAND_SIDE : (index + 1) * PER_LAND_SIDE]
         for offset, plot in enumerate(rows):
-            baseline = 35.2 + offset * 3.75
-            self.text(plot['plot'], 6.4, baseline, 7.5, DARK, True, width=40)
-            self.text(plot['area'], 79, baseline, 7.5, DARK, width=36, right=True)
-            self.box(4.6, baseline + 1.25, 76.4, .16, LINE)
+            baseline = 37.15 + offset * 3.4
+            shade = '#EDF1E8' if offset % 2 == 0 else '#F8F8F1'
+            self.box(4.35, baseline - 2.9, 76.9, 3.38, shade)
+            self.text(plot['plot'], 6.4, baseline, 7.2, DARK, True, width=40)
+            self.text(plot['area'], 79, baseline, 7.2, DARK, width=36, right=True)
         if not rows:
-            self.text('No plot rows entered', 6.4, 36.8, 7.8, MUTED)
+            self.text('No plot rows entered', 6.4, 38.55, 7.5, MUTED)
 
 
 def card_sides(record, back, mode):

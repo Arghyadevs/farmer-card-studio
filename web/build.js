@@ -3,6 +3,7 @@ import { copyFile, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promi
 
 await mkdir('dist/ocr', {recursive: true});
 await cp('static/fonts', 'dist/fonts', {recursive: true});
+await cp('static/brand', 'dist/brand', {recursive: true});
 await copyFile('static/styles.css', 'dist/styles.css');
 const template = await readFile('static/index.html', 'utf8');
 await writeFile('dist/index.html', template
