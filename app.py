@@ -15,6 +15,11 @@ MAX_RECORD = 12 * 1024 * 1024
 SCAN_SLOTS = BoundedSemaphore(2)
 STATIC = {
     '/': ('index.html', 'text/html; charset=utf-8'),
+    '/disclaimer.html': ('disclaimer.html', 'text/html; charset=utf-8'),
+    '/terms.html': ('terms.html', 'text/html; charset=utf-8'),
+    '/fonts/Manrope_400Regular.ttf': ('fonts/Manrope_400Regular.ttf', 'font/ttf'),
+    '/fonts/Manrope_700Bold.ttf': ('fonts/Manrope_700Bold.ttf', 'font/ttf'),
+    '/fonts/PlayfairDisplay_400Regular.ttf': ('fonts/PlayfairDisplay_400Regular.ttf', 'font/ttf'),
     '/styles.css': ('styles.css', 'text/css; charset=utf-8'),
     '/studio.js': ('studio.js', 'text/javascript; charset=utf-8'),
 }

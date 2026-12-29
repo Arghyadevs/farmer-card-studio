@@ -20,8 +20,9 @@ let branding;
 let fieldBackdrop;
 function prepareFonts() {
   fonts ??= Promise.all([
-    new FontFace('Card Inter', 'url(/fonts/Inter_400Regular.ttf)').load(),
-    new FontFace('Card Inter', 'url(/fonts/Inter_700Bold.ttf)', {weight: '700'}).load(),
+    new FontFace('Card Manrope', 'url(/fonts/Manrope_400Regular.ttf)').load(),
+    new FontFace('Card Manrope', 'url(/fonts/Manrope_700Bold.ttf)', {weight: '700'}).load(),
+    new FontFace('Card Display', 'url(/fonts/PlayfairDisplay_400Regular.ttf)').load(),
     new FontFace('Card Bengali', 'url(/fonts/NotoSansBengali-Regular.ttf)').load()
   ]).then(list => list.forEach(font => document.fonts.add(font)));
   return fonts;
@@ -60,8 +61,8 @@ function artwork(dpi) {
       ctx.fill();
     } else ctx.fillRect(x, y, w, h);
   }
-  function text(value, x, y, max, {size = 3, color = dark, bold = false, right = false, bengali = false} = {}) {
-    const font = bengali ? '"Card Bengali", sans-serif' : '"Card Inter", sans-serif';
+  function text(value, x, y, max, {size = 3, color = dark, bold = false, right = false, bengali = false, display = false} = {}) {
+    const font = bengali ? '"Card Bengali", sans-serif' : display ? '"Card Display", serif' : '"Card Manrope", sans-serif';
     let output = value || '—';
     const fontScale = 12;
     ctx.save();
@@ -137,7 +138,7 @@ function artwork(dpi) {
     box(4, 3.1, 22.1, 7.1, '#fffdf6', 1.25);
     ctx.drawImage(logo, 5.4, 3.93, 19.3, 19.3 * logo.height / logo.width);
     box(28.65, 3.6, .2, 6.1, '#8ea99a');
-    text(title, 31.2, 6.7, 40.5, {size: 3.98, color: white, bold: true});
+    text(title, 31.2, 6.85, 40.5, {size: 4.16, color: white, display: true});
     text(description, 31.25, 10.0, 39.5, {size: 2.05, color: '#d9eadf'});
     ctx.save();
     ctx.translate(77.0, 6.58);
@@ -187,10 +188,10 @@ function paint(side, record, dpi, photo, qr, logo, backdrop) {
       ctx.drawImage(photo, 15.22 - w / 2, 27.35 - h / 2, w, h);
       ctx.restore();
     } else text('PHOTO', 10.45, 28, 13, {size: 2.5, color: muted, bold: true});
-    box(4.3, 39.9, 21.85, 5.15, '#e9f0e6', .8);
-    text('FARMER ID', 5.35, 41.85, 19.7, {size: 1.9, color: green, bold: true});
-    text(record.farmerId, 5.35, 44.51, 19.7, {size: 3.04, bold: true});
-    text(record.name, 29, 21.45, qr ? 34.05 : 51.1, {size: 5.05, bold: true});
+    box(4.3, 39.65, 21.85, 5.82, '#1a4937', .95);
+    text('FARMER ID', 5.45, 41.84, 19.55, {size: 1.91, color: '#f1d58c', bold: true});
+    text(record.farmerId, 5.45, 44.54, 19.55, {size: 3.09, color: white, bold: true});
+    text(record.name, 29, 21.78, qr ? 34.05 : 51.1, {size: 5.40, display: true});
     if (record.nameBn) text(record.nameBn, 29, 25.6, qr ? 34.05 : 51.1, {size: 3.25, color: green, bengali: true});
     box(29, 27.82, qr ? 33.6 : 51.1, .24, '#c6d5c8');
     pair('DATE OF BIRTH', record.dob, 29, 31.8, 19.5);

@@ -27,8 +27,9 @@ from registration import FIELDS
 STATIC_DIR = Path(__file__).parent / 'static'
 FONT_DIR = STATIC_DIR / 'fonts'
 BRAND_DIR = STATIC_DIR / 'brand'
-pdfmetrics.registerFont(TTFont('Inter', str(FONT_DIR / 'Inter_400Regular.ttf')))
-pdfmetrics.registerFont(TTFont('InterBold', str(FONT_DIR / 'Inter_700Bold.ttf')))
+pdfmetrics.registerFont(TTFont('Manrope', str(FONT_DIR / 'Manrope_400Regular.ttf')))
+pdfmetrics.registerFont(TTFont('ManropeBold', str(FONT_DIR / 'Manrope_700Bold.ttf')))
+pdfmetrics.registerFont(TTFont('Playfair', str(FONT_DIR / 'PlayfairDisplay_400Regular.ttf')))
 WIDTH, HEIGHT = 85.60 * mm, 53.98 * mm
 GREEN, DARK, MINT, GOLD = '#17543E', '#142D28', '#E9EFE5', '#CAA55B'
 MUTED, LINE, WHITE = '#465F57', '#D6DED4', '#FFFFFF'
@@ -96,9 +97,9 @@ class Artwork:
         else:
             self.pdf.rect(*args, fill=1, stroke=0)
 
-    def text(self, value, x, top, size, color=DARK, bold=False, width=75, right=False):
+    def text(self, value, x, top, size, color=DARK, bold=False, width=75, right=False, display=False):
         value = str(value or '—')
-        font = 'InterBold' if bold else 'Inter'
+        font = 'Playfair' if display else ('ManropeBold' if bold else 'Manrope')
         while size > 5.8 and pdfmetrics.stringWidth(value, font, size) > width * mm:
             size -= .25
         if pdfmetrics.stringWidth(value, font, size) > width * mm:
@@ -171,7 +172,7 @@ class Artwork:
         self.pdf.drawImage(str(BRAND_DIR / 'agristack.png'), 5.4 * mm, HEIGHT - 9.34 * mm,
                            19.3 * mm, 5.41 * mm, mask='auto')
         self.box(28.65, 3.6, .2, 6.1, '#8EA99A')
-        self.text(title, 31.2, 6.7, 11.29, WHITE, True, width=40.5)
+        self.text(title, 31.2, 6.85, 11.8, WHITE, width=40.5, display=True)
         self.text(sub, 31.25, 10, 5.85, '#D9EADF', width=39.5)
         self.rice_mark()
         self.box(17.1, 45.52, 51.4, 3.14, '#FCFAF0', 1.55)
@@ -221,11 +222,11 @@ class Artwork:
             self.pdf.restoreState()
         else:
             self.text('PHOTO', 10.45, 28, 7.1, MUTED, True, width=13)
-        self.box(4.3, 39.9, 21.85, 5.15, '#E9F0E6', .8)
-        self.text('FARMER ID', 5.35, 41.85, 5.8, GREEN, True, width=19.7)
-        self.text(record['farmerId'], 5.35, 44.51, 8.62, DARK, True, width=19.7)
+        self.box(4.3, 39.65, 21.85, 5.82, '#1A4937', .95)
+        self.text('FARMER ID', 5.45, 41.84, 5.8, '#F1D58C', True, width=19.55)
+        self.text(record['farmerId'], 5.45, 44.54, 8.75, WHITE, True, width=19.55)
         use_qr = record['qr'] and (record['farmerId'] or record['enrollment'])
-        self.text(record['name'], 29, 21.45, 14.32, DARK, True, width=34.05 if use_qr else 51.1)
+        self.text(record['name'], 29, 21.78, 15.31, DARK, width=34.05 if use_qr else 51.1, display=True)
         if record['nameBn']:
             self.bengali(record['nameBn'], 29, 22.5, 34.05 if use_qr else 51.1)
         self.box(29, 27.82, 33.6 if use_qr else 51.1, .24, '#C6D5C8')
@@ -312,9 +313,9 @@ def build_pdf(record, sides, a4=False):
     pdf.setTitle('Farmer Card Studio • Personal Copy')
     pdf.setAuthor('Farmer Card Studio')
     if a4:
-        pdf.setFont('InterBold', 13)
+        pdf.setFont('ManropeBold', 13)
         pdf.drawString(32, A4[1] - 48, 'Farmer Card Studio')
-        pdf.setFont('Inter', 9)
+        pdf.setFont('Manrope', 9)
         pdf.drawString(32, A4[1] - 65, 'Print at 100% actual size. Each card is 85.60 × 53.98 mm.')
     for index, (side, land_index) in enumerate(sides):
         if a4:
@@ -322,7 +323,7 @@ def build_pdf(record, sides, a4=False):
                 pdf.showPage()
             x = (A4[0] - 2 * WIDTH - 12 * mm) / 2 + index % 2 * (WIDTH + 12 * mm)
             y = A4[1] - (38 + (index % 6 // 2) * 74) * mm - HEIGHT
-            pdf.setFont('Inter', 8)
+            pdf.setFont('Manrope', 8)
             pdf.drawString(x, y + HEIGHT + 10, side.title() if side != 'land' else f'Land details {land_index + 1}')
             pdf.saveState()
             pdf.translate(x, y)

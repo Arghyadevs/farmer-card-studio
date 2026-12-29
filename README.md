@@ -43,7 +43,7 @@ Dependency installation may require internet access. Once the dependencies are i
 5. Print at **100% actual size**. For a PVC card printer, choose **CR80 landscape (85.60 × 53.98 mm)**. If the land table has more than four plots, each additional group of four is exported on its own continuation page. The first land page is shown in the preview.
 
 The optional QR code contains the record's Farmer ID and enrollment number as plain text. It is labeled **Record QR**. Every side is marked **NOT OFFICIAL · FOR PERSONAL USE ONLY**. The footer includes the department name and AgriStack website as references.
-The card artwork includes the AgriStack wordmark from the [AgriStack website](https://agristack.gov.in/assets/img/logo/Agristack_header_logo.svg) and an illustrative rice-field landscape.
+The card artwork includes the AgriStack wordmark from the [AgriStack website](https://agristack.gov.in/assets/img/logo/Agristack_header_logo.svg) and an illustrative rice-field landscape. The studio credits [Arghyadevs](https://arghyadevs.dev/) and includes a Disclaimer and Terms & Conditions in the site footer.
 
 ## Input coverage and privacy
 

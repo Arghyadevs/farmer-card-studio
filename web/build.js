@@ -4,7 +4,9 @@ import { copyFile, cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promi
 await mkdir('dist/ocr', {recursive: true});
 await cp('static/fonts', 'dist/fonts', {recursive: true});
 await cp('static/brand', 'dist/brand', {recursive: true});
-await copyFile('static/styles.css', 'dist/styles.css');
+for (const page of ['styles.css', 'disclaimer.html', 'terms.html']) {
+  await copyFile('static/' + page, 'dist/' + page);
+}
 const template = await readFile('static/index.html', 'utf8');
 await writeFile('dist/index.html', template
   .replace('<script src="/studio.js" defer></script>', '<script src="/studio.js" type="module"></script>')
